@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NETBREACH // TERMINAL</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/effects.css" />
+</head>
+<body>
+  <!-- PANTALLA DE MENÚ PRINCIPAL -->
+  <section id="menu-screen" class="menu-screen">
+    <div class="menu-card">
+      <h1 class="menu-title">NETBREACH<span>// v1.2</span></h1>
+      <p class="menu-subtitle">Simulador táctico de intrusión y ciberdefensa</p>
+
+      <!-- Vista 1: Principal -->
+      <div id="menu-main" class="menu-view">
+        <button id="btn-open-solo" class="menu-btn primary">
+          <strong>MODO SOLITARIO</strong>
+          <span>Campaña de 5 misiones con tutorial progresivo</span>
+        </button>
+        <button id="btn-open-multi" class="menu-btn">
+          <strong>MODO MULTIJUGADOR</strong>
+          <span>Elige entre 3 formatos PvP</span>
+        </button>
+      </div>
+
+      <!-- Vista 2: Solitario / Dificultad -->
+      <div id="menu-solo" class="menu-view hidden">
+        <p class="menu-label">SELECCIONA DIFICULTAD</p>
+        <button id="btn-continue-solo" class="menu-btn primary hidden">
+          <strong>CONTINUAR PARTIDA</strong>
+          <span>Cargar tu progreso guardado en este navegador</span>
+        </button>
+        <button class="menu-btn" data-difficulty="easy">
+          <strong>SCRIPT-KIDDIE (Fácil)</strong>
+          <span>+80 CR iniciales · Ataques lentos</span>
+        </button>
+        <button class="menu-btn primary" data-difficulty="normal">
+          <strong>NETRUNNER (Normal)</strong>
+          <span>50 CR iniciales · Balance estándar</span>
+        </button>
+        <button class="menu-btn danger" data-difficulty="hard">
+          <strong>ZERO-DAY (Difícil)</strong>
+          <span>30 CR iniciales · Contraataques rápidos</span>
+        </button>
+        <button class="menu-btn ghost btn-back">← VOLVER</button>
+      </div>
+
+      <!-- Vista 3: Multijugador (3 modos) -->
+      <div id="menu-multi" class="menu-view hidden">
+        <p class="menu-label">ELIGE FORMATO MULTIJUGADOR</p>
+        <button class="menu-btn" data-multi-mode="duel">
+          <strong>1. DUELO 1v1 EN TIEMPO REAL</strong>
+          <span>Gana el primero en infectar al rival al 100%</span>
+        </button>
+        <button class="menu-btn" data-multi-mode="network-race">
+          <strong>2. CARRERA DE RED</strong>
+          <span>Controla nodos neutrales para ganar créditos</span>
+        </button>
+        <button class="menu-btn" data-multi-mode="assault-defense">
+          <strong>3. ASALTO Y DEFENSA</strong>
+          <span>Red Team (ataca) vs Blue Team (defiende)</span>
+        </button>
+
+        <div class="mp-lobby">
+          <input id="mp-name" class="mp-input" type="text" placeholder="Tu alias (ej: Neo)" maxlength="16" />
+          <div class="mp-actions">
+            <button id="btn-create-room" class="menu-btn primary">
+              <strong>CREAR SALA (DUELO 1v1)</strong>
+              <span>Genera un código para invitar a tu rival</span>
+            </button>
+            <div class="mp-join-row">
+              <input id="mp-room-code" class="mp-input" type="text" placeholder="Código (ej: A4F9)" maxlength="4" />
+              <button id="btn-join-room" class="top-btn">UNIRSE</button>
+            </div>
+          </div>
+        </div>
+
+        <p id="multi-status" class="menu-status">Elige un modo o crea una sala.</p>
+        <div id="mp-copy-row" class="mp-copy-row hidden">
+          <span>Código: <strong id="mp-created-code">----</strong></span>
+          <button id="btn-copy-code" class="top-btn" type="button">COPIAR</button>
+        </div>
+        <button class="menu-btn ghost btn-back">← VOLVER</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA DEL JUEGO -->
+  <div class="app hidden" id="game-app">
+    <header class="topbar">
+      <div class="brand">NETBREACH<span>// TERMINAL v1.2</span></div>
+      <div class="topbar-right">
+        <div class="mission-badge" id="mission-badge">MISIÓN 1: RECONOCIMIENTO</div>
+        <button id="btn-return-menu" class="top-btn">MENÚ</button>
+        <button id="btn-pause" class="top-btn">PAUSA</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="terminal-panel">
+        <div id="output" class="output"></div>
+        <div class="input-line">
+          <span class="prompt">root@netbreach:~$</span>
+          <input
+            type="text"
+            id="command-input"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Escribe 'help' para ver comandos..."
+          />
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <div class="card">
+          <h3>TU SISTEMA</h3>
+          
+          <div id="player-trace-group">
+            <div class="stat">
+              <span>Rastreo (Trace)</span>
+              <span id="player-trace">0%</span>
+            </div>
+            <div class="bar"><div id="player-trace-bar" class="bar-fill red"></div></div>
+          </div>
+          <div class="stat">
+            <span>Rastreo (Trace)</span>
+            <span id="player-trace">0%</span>
+          </div>
+          <div class="bar"><div id="player-trace-bar" class="bar-fill red"></div></div>
+          <div class="stat">
+            <span>Integridad</span>
+            <span id="player-hp">100%</span>
+          </div>
+          <div class="bar"><div id="player-hp-bar" class="bar-fill green"></div></div>
+          <div class="stat">
+            <span>Firewall</span>
+            <span id="player-fw">20</span>
+          </div>
+          <div class="stat">
+            <span>Créditos</span>
+            <span id="player-credits">50 CR</span>
+          </div>
+          <div id="player-badges" class="status-badges"></div>
+        </div>
+
+        <div class="card">
+          <h3>OBJETIVO ACTUAL</h3>
+
+          <div class="stat">
+            <span>Host</span>
+            <span id="target-name">nodo-alfa.local</span>
+          </div>
+          <div class="stat">
+            <span>Infección</span>
+            <span id="target-inf">0%</span>
+          </div>
+          <div class="bar"><div id="target-inf-bar" class="bar-fill red"></div></div>
+          <div class="stat">
+            <span>Estado</span>
+            <span id="target-status">Sin escanear</span>
+          </div>
+          <div id="target-badges" class="status-badges"></div>
+        </div>
+
+        <div class="card" id="network-map-card">
+          <h3>MAPA DE RED</h3>
+          <div id="network-map" class="net-map"></div>
+        </div>
+
+        <div class="card">
+          <h3>ATAJOS</h3>
+          <p class="hint"><code>Tab</code> Autocompletar</p>
+          <p class="hint"><code>↑ / ↓</code> Historial</p>
+          <p class="hint"><code>clear</code> / <code>cls</code> Limpiar pantalla</p>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="http://localhost:3000/socket.io/socket.io.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
