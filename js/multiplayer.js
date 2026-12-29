@@ -36,7 +36,7 @@ function stopHudTicker() {
 export function connectMultiplayer() {
   if (socket) return socket;
 
-  socket = io("http://localhost:3000");
+  socket = io("https://netbreach.onrender.com");
 
   socket.on("room_created", ({ code, mode }) => {
     const status = document.getElementById("multi-status");
