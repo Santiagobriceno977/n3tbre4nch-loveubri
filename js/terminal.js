@@ -114,6 +114,19 @@ export function updateHUD() {
     const offset = state.multiplayer.timeOffset || 0;
     renderStatusBadges("player-badges", state.multiplayer.me, offset);
     renderStatusBadges("target-badges", state.multiplayer.foe, offset);
+  } else {
+    // Restaurar elementos propios del modo solitario
+    if (btnPause) btnPause.classList.remove("hidden");
+    if (mapCard) mapCard.classList.remove("hidden");
+
+    const currentMission = missions[state.mission - 1];
+    if (badge && currentMission) {
+      badge.textContent = currentMission.title || `MISIÓN ${state.mission}`;
+    }
+
+    renderNetworkMap();
+    renderStatusBadges("player-badges", null);
+    renderStatusBadges("target-badges", null);
   }
 }
 
